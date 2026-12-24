@@ -1402,6 +1402,16 @@ def _persist_runtime_evidence(trace: vf.Trace) -> None:
                 trace.state.terminal
                 and not output_budget_exhausted
                 and not budget_overflow
+                # At the turn limit, invalid calls never enter the Toolset.
+                # Keep their validation error even when the stop hook runs.
+                and (
+                    trace.state.terminal_reason != "turn_budget_exhausted"
+                    or (
+                        isinstance(arguments, dict)
+                        and call.name in _ACTION_NAMES
+                        and schema_error is None
+                    )
+                )
                 and execution_index >= len(trace.state.tool_executions)
             )
             dispatched_execution = False
@@ -1508,6 +1518,13 @@ def _persist_runtime_evidence(trace: vf.Trace) -> None:
                 or (
                     trace.state.terminal_reason == "turn_budget_exhausted"
                     and message_index == len(assistant_messages) - 1
+                    # A returned rejection for a unique ID can be checked
+                    # directly. Replayed context with repeated IDs is ambiguous.
+                    and not (
+                        not expected["accepted"]
+                        and call.id not in reused_provider_call_ids
+                        and tool_results.get(call.id)
+                    )
                 )
                 or (
                     dispatched_execution

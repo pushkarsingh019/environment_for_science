@@ -257,6 +257,20 @@ async def _main() -> None:
     )
     assert await GeneratedTask.terminal(None, unknown_trace) is True  # type: ignore[arg-type]
 
+    # A claimed result still has to match the rejected action exactly.
+    wrong_trace = _trace_for_lineage(
+        unknown_state,
+        calls=[("provider-wrong", "not_a_declared_action")],
+        linked_results=[
+            (
+                "provider-wrong",
+                {"status": "error", "error_code": "tool.action_rejected"},
+            )
+        ],
+    )
+    assert await _terminal_error(wrong_trace) == "adapter.tool_result_divergence"
+    assert "science_environment_runtime" not in wrong_trace.info
+
     completed_calls = [
         ("provider-complete-1", "inspect_onset_route"),
         ("provider-complete-2", "repair_refractory_route"),
