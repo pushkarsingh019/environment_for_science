@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import runpy
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -118,6 +119,10 @@ def test_verified_serving_captures_keys_and_model_before_sanitizing_environment(
     runner_calls: list[tuple[str, ...]] = []
 
     monkeypatch.setattr(os, "environ", environment)
+    # The serving bootstrap also replaces shared interpreter state.
+    monkeypatch.setattr(tempfile, "tempdir", None)
+    monkeypatch.setattr(gemma_attestation, "_PREVERIFIED_PROCESS_ID", None)
+    monkeypatch.setattr(gemma_attestation, "_PREVERIFIED_MIDDLEWARE", None)
     monkeypatch.setattr(sys, "dont_write_bytecode", True)
     monkeypatch.setattr(sys, "pycache_prefix", str(pycache))
     monkeypatch.setattr(

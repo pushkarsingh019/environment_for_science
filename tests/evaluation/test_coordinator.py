@@ -867,8 +867,10 @@ def test_repository_restart_cleans_partial_and_unreferenced_crash_residue(
         / orphan_digest[:2]
         / f"{orphan_digest}.jsonl"
     )
-    orphan.parent.mkdir(mode=0o700)
-    orphan.write_bytes(orphan_payload)
+    # Two independent files can share a storage directory. Keep the live trace intact.
+    orphan.parent.mkdir(mode=0o700, exist_ok=True)
+    with orphan.open("xb") as stream:
+        stream.write(orphan_payload)
     orphan.chmod(0o600)
 
     reopened = EvaluationRepository(tmp_path)

@@ -13,6 +13,7 @@ import py_compile
 import runpy
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -363,6 +364,8 @@ def test_serving_environment_replaces_every_inherited_locale_with_c(
         "LANG": "attacker_LOCALE.UTF-8",
     }
     monkeypatch.setattr(os, "environ", environment)
+    # The serving setup replaces the process-wide temporary directory cache.
+    monkeypatch.setattr(tempfile, "tempdir", None)
 
     gemma_attestation._sanitize_serving_environment()
 
