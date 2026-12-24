@@ -581,7 +581,7 @@ unscored infrastructure outcomes rather than scientific failures.
 
 ## Run the native Verifiers conformance canary
 
-The normal Python 3.9-compatible product environment intentionally excludes
+The normal Python 3.10+ product environment intentionally excludes
 Verifiers. Prepare a separate Python 3.11 checkout at the compiler-pinned commit;
 the checkout must be clean and include Git history and tags so its distribution
 version resolves exactly:

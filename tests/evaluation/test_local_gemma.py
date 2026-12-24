@@ -637,7 +637,8 @@ def test_live_adapter_requires_an_authorized_unix_socket_transport() -> None:
 
 
 def test_unix_socket_transport_requires_owner_only_endpoint_and_directory() -> None:
-    temporary_parent = "/private/tmp" if sys.platform == "darwin" else None
+    # A long inherited TMPDIR can exceed the Unix socket path limit.
+    temporary_parent = "/private/tmp" if sys.platform == "darwin" else "/tmp"
     with tempfile.TemporaryDirectory(
         prefix="science-local-gemma-",
         dir=temporary_parent,

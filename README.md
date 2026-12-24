@@ -91,7 +91,7 @@ The repository retains the disposable Gemma training-path probe under
 
 ## Set up a development checkout
 
-The Python package requires Python 3.9 or later. The console requires Node.js and npm.
+The Python package requires Python 3.10 or later. The console requires Node.js and npm.
 
 1. Create the Python environment and install the development dependencies:
 

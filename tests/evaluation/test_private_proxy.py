@@ -69,7 +69,7 @@ def _fixed_upstream_server(
 
 @contextmanager
 def _short_private_directory() -> Iterator[Path]:
-    parent = "/private/tmp" if sys.platform == "darwin" else None
+    parent = "/private/tmp" if sys.platform == "darwin" else "/tmp"
     path = Path(tempfile.mkdtemp(prefix="science-proxy-", dir=parent))
     path.chmod(0o2710 if sys.platform == "linux" else 0o710)
     try:
@@ -245,7 +245,9 @@ def test_proxy_rejects_a_symlink_at_the_fixed_socket_without_removing_it(
     tmp_path: Path,
 ) -> None:
     socket_directory = tmp_path / "proxy"
-    socket_directory.mkdir(mode=0o2710 if sys.platform == "linux" else 0o710)
+    # Linux may drop setgid on mkdir, and the process umask can mask group access.
+    socket_directory.mkdir(mode=0o700)
+    socket_directory.chmod(0o2710 if sys.platform == "linux" else 0o710)
     target = tmp_path / "secret-endpoint-target"
     target.write_text("must remain untouched")
     socket_path = socket_directory / "science-local-gemma.sock"

@@ -63,15 +63,17 @@ _TRANSPORT_KEY_SUFFIXES = ("baseurl", "endpoint", "hostname", "privatehost")
 _TRANSPORT_KEY_SEGMENT_SUFFIXES = {"host"}
 _URL_PATTERN = re.compile(r"(?i)(?<![A-Za-z0-9+.-])[a-z][a-z0-9+.-]{1,31}://")
 _FILE_URL_PATTERN = re.compile(r"(?i)(?<![A-Za-z0-9+.-])file:/")
+# Only the adjacent label is required. Matching can start after any dot,
+# so longer names do not need to be rescanned from each preceding label.
 _PRIVATE_DNS_PATTERN = re.compile(
     r"(?i)(?<![A-Za-z0-9-])"
-    r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+"
+    r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)"
     r"(?:internal|lan|local|localdomain|localhost)"
     r"(?=$|[^A-Za-z0-9-])"
 )
 _RESERVED_DNS_PATTERN = re.compile(
     r"(?i)(?<![A-Za-z0-9-])"
-    r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+"
+    r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)"
     r"(?:example|invalid|test|onion)"
     r"(?=$|[^A-Za-z0-9-])"
 )
@@ -98,8 +100,8 @@ _HOME_VARIABLE_PATTERN = re.compile(
 _CREDENTIAL_ASSIGNMENT_PATTERN = re.compile(
     r"(?i)(?:api[_-]?key|access[_-]?token|auth(?:orization)?|auth[_-]?token|"
     r"bearer[_-]?token|client[_-]?secret|id[_-]?token|oauth[_-]?token|password|"
-    r"private[_-]?key|secret|session[_-]?token|(?:[a-z0-9]+[_-])+token|token)"
-    r"\s*['\"]?\s*[:=]\s*['\"]?\S+"
+    r"private[_-]?key|secret|session[_-]?token|token)"
+    r"\s*(?:['\"]\s*)?[:=]\s*['\"]?\S+"
 )
 _BEARER_PATTERN = re.compile(r"(?i)(?<![A-Za-z0-9])bearer\s+\S+")
 _CREDENTIAL_SIGNATURE_PATTERN = re.compile(
